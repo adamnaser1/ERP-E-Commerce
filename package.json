@@ -26,6 +26,7 @@
     "zod": "^3.24.3"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/turbopack": "^4.1.7",
     "@types/node": "^22",
     "@types/react": "^19",
