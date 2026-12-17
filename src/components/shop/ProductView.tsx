@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { formatMillimes } from "@/lib/money";
 import { useCart } from "@/lib/shop/cart";
@@ -109,6 +109,7 @@ export function ProductView({
   const [activeImgIdx, setActiveImgIdx] = useState<number>(0);
   const [qty, setQty] = useState(1);
   const [addedRecently, setAddedRecently] = useState(false);
+  const touchStartX = useRef<number | null>(null);
 
   const currentVariant = variants.find((v) => v.id === selectedId) ?? variants[0];
   const ok = currentVariant ? isAvailable(currentVariant) : false;
@@ -219,11 +220,27 @@ export function ProductView({
 
   return (
     <>
-    <div className="grid gap-5 sm:gap-8 md:gap-10 md:grid-cols-2 animate-fade-in overflow-x-hidden">
+    <div className="grid gap-5 sm:gap-8 md:gap-10 md:grid-cols-2 animate-fade-in">
       {/* Left: Interactive Image Gallery with Synchronized Color Switching */}
-      <div className="flex flex-col gap-3 sm:gap-4">
+      <div className="flex flex-col gap-3 sm:gap-4 min-w-0">
         {/* Main Display Image */}
-        <div className="group relative h-[280px] sm:h-[400px] lg:h-[480px] w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-gradient-to-b from-slate-100 to-slate-50 shadow-sm">
+        <div
+          className="group relative h-[280px] sm:h-[400px] lg:h-[480px] w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-gradient-to-b from-slate-100 to-slate-50 shadow-sm touch-pan-y select-none"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null || images.length <= 1) return;
+            const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+            const deltaX = endX - touchStartX.current;
+            touchStartX.current = null;
+            if (deltaX < -40) {
+              handleSelectImage((activeImgIdx + 1) % images.length);
+            } else if (deltaX > 40) {
+              handleSelectImage((activeImgIdx - 1 + images.length) % images.length);
+            }
+          }}
+        >
           <AnimatePresence initial={false}>
             {currentImage ? (
               <motion.img
@@ -256,6 +273,28 @@ export function ProductView({
               <span>VIP −5%</span>
             </span>
           </div>
+
+          {/* Prev / Next Image Controls */}
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Photo précédente"
+                onClick={() => handleSelectImage((activeImgIdx - 1 + images.length) % images.length)}
+                className="absolute start-2.5 top-1/2 -translate-y-1/2 z-10 flex size-8 sm:size-9 items-center justify-center rounded-full bg-white/85 text-slate-900 shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                aria-label="Photo suivante"
+                onClick={() => handleSelectImage((activeImgIdx + 1) % images.length)}
+                className="absolute end-2.5 top-1/2 -translate-y-1/2 z-10 flex size-8 sm:size-9 items-center justify-center rounded-full bg-white/85 text-slate-900 shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
+              >
+                ›
+              </button>
+            </>
+          )}
 
           {/* Active View Indicator Pill */}
           {images.length > 1 && (
@@ -290,7 +329,7 @@ export function ProductView({
       </div>
 
       {/* Right: Product Purchase Details & Interactive Swatches */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5 sm:gap-6 min-w-0">
         <div>
           <span className="text-xs font-bold uppercase tracking-widest text-primary">
             Collection Officielle
@@ -663,26 +702,26 @@ export function ProductView({
         </div>
 
         {/* Quantity Selector & Add to Cart Action */}
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex items-center gap-2 sm:gap-3 pt-2 min-w-0">
           {/* Quantity Controls */}
-          <div className="flex items-center rounded-2xl border border-slate-200 bg-slate-50 p-1">
+          <div className="flex shrink-0 items-center rounded-2xl border border-slate-200 bg-slate-50 p-1">
             <button
               type="button"
-              className="flex size-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-white hover:text-slate-950 active:scale-95 disabled:opacity-40"
+              className="flex size-8 sm:size-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-white hover:text-slate-950 active:scale-95 disabled:opacity-40"
               onClick={() => setQty((q) => Math.max(1, q - 1))}
               disabled={!ok}
             >
               −
             </button>
             <span
-              className="w-10 text-center font-bold text-slate-900 text-sm"
+              className="w-8 sm:w-10 text-center font-bold text-slate-900 text-sm"
               dir="ltr"
             >
               {qty}
             </span>
             <button
               type="button"
-              className="flex size-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-white hover:text-slate-950 active:scale-95 disabled:opacity-40"
+              className="flex size-8 sm:size-9 items-center justify-center rounded-xl text-slate-600 transition hover:bg-white hover:text-slate-950 active:scale-95 disabled:opacity-40"
               onClick={() => setQty((q) => Math.min(max, q + 1))}
               disabled={!ok}
             >
@@ -696,7 +735,7 @@ export function ProductView({
             whileTap={{ scale: 0.98 }}
             disabled={!ok}
             onClick={handleAddToCart}
-            className={`flex-1 rounded-2xl py-3.5 px-6 font-bold text-xs sm:text-sm shadow-md transition-all duration-200 active:scale-98 disabled:opacity-50 ${
+            className={`min-w-0 flex-1 rounded-2xl py-3.5 px-3 sm:px-6 font-bold text-xs sm:text-sm shadow-md transition-all duration-200 active:scale-98 disabled:opacity-50 truncate ${
               addedRecently
                 ? "bg-black text-white shadow-black/20"
                 : "bg-slate-950 text-white hover:bg-slate-800 shadow-slate-950/20"
