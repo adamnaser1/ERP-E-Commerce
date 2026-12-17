@@ -109,7 +109,9 @@ export function ProductView({
   const [activeImgIdx, setActiveImgIdx] = useState<number>(0);
   const [qty, setQty] = useState(1);
   const [addedRecently, setAddedRecently] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStartX = useRef<number | null>(null);
+  const lightboxTouchStartX = useRef<number | null>(null);
 
   const currentVariant = variants.find((v) => v.id === selectedId) ?? variants[0];
   const ok = currentVariant ? isAvailable(currentVariant) : false;
@@ -216,6 +218,27 @@ export function ProductView({
     }
   }, [tenantId, product.id]);
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowRight" && images.length > 1) {
+        handleSelectImage((activeImgIdx + 1) % images.length);
+      } else if (e.key === "ArrowLeft" && images.length > 1) {
+        handleSelectImage((activeImgIdx - 1 + images.length) % images.length);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lightboxOpen, activeImgIdx, images.length]);
+
   const currentImage = images[activeImgIdx] ?? images[0];
 
   return (
@@ -248,6 +271,7 @@ export function ProductView({
                 src={currentImage}
                 alt={product.name}
                 decoding="async"
+                onClick={() => setLightboxOpen(true)}
                 className="absolute inset-0 size-full object-contain p-2 sm:p-3 transition-transform duration-500 ease-out group-hover:scale-104 cursor-zoom-in"
                 initial={{ opacity: 0.4 }}
                 animate={{ opacity: 1 }}
@@ -280,7 +304,10 @@ export function ProductView({
               <button
                 type="button"
                 aria-label="Photo précédente"
-                onClick={() => handleSelectImage((activeImgIdx - 1 + images.length) % images.length)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelectImage((activeImgIdx - 1 + images.length) % images.length);
+                }}
                 className="absolute start-2.5 top-1/2 -translate-y-1/2 z-10 flex size-8 sm:size-9 items-center justify-center rounded-full bg-white/85 text-slate-900 shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
               >
                 ‹
@@ -288,12 +315,27 @@ export function ProductView({
               <button
                 type="button"
                 aria-label="Photo suivante"
-                onClick={() => handleSelectImage((activeImgIdx + 1) % images.length)}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSelectImage((activeImgIdx + 1) % images.length);
+                }}
                 className="absolute end-2.5 top-1/2 -translate-y-1/2 z-10 flex size-8 sm:size-9 items-center justify-center rounded-full bg-white/85 text-slate-900 shadow-sm backdrop-blur-sm transition hover:bg-white active:scale-95"
               >
                 ›
               </button>
             </>
+          )}
+
+          {/* Expand / Fullscreen Hint Pill */}
+          {currentImage && (
+            <button
+              type="button"
+              onClick={() => setLightboxOpen(true)}
+              aria-label="Agrandir la photo"
+              className="absolute bottom-3 start-3 z-10 flex items-center gap-1 rounded-full bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-slate-800 shadow-sm backdrop-blur-sm transition hover:bg-white"
+            >
+              <span>⤢</span>
+            </button>
           )}
 
           {/* Active View Indicator Pill */}
@@ -898,6 +940,114 @@ export function ProductView({
         </motion.button>
       </div>
     </div>
+    {/* Full-Screen Swipeable Photo Lightbox */}
+    <AnimatePresence>
+      {lightboxOpen && currentImage && (
+        <motion.div
+          role="dialog"
+          aria-modal="true"
+          aria-label={product.name}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          onClick={() => setLightboxOpen(false)}
+          onTouchStart={(e) => {
+            lightboxTouchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (lightboxTouchStartX.current === null || images.length <= 1) return;
+            const endX = e.changedTouches[0]?.clientX ?? lightboxTouchStartX.current;
+            const deltaX = endX - lightboxTouchStartX.current;
+            lightboxTouchStartX.current = null;
+            if (deltaX < -40) {
+              handleSelectImage((activeImgIdx + 1) % images.length);
+            } else if (deltaX > 40) {
+              handleSelectImage((activeImgIdx - 1 + images.length) % images.length);
+            }
+          }}
+          className="fixed inset-0 z-[80] flex flex-col items-center justify-between bg-black/95 p-4 sm:p-6 backdrop-blur-md select-none"
+        >
+          {/* Top Bar: Counter + Close */}
+          <div className="flex w-full max-w-4xl items-center justify-between text-white">
+            <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-semibold">
+              {activeImgIdx + 1} / {images.length}
+            </span>
+            <button
+              type="button"
+              aria-label="Fermer"
+              onClick={() => setLightboxOpen(false)}
+              className="flex size-10 items-center justify-center rounded-full bg-white/15 text-lg font-bold text-white transition hover:bg-white/25"
+            >
+              ✕
+            </button>
+          </div>
+
+          {/* Center Image + Arrows */}
+          <div
+            className="relative flex flex-1 w-full max-w-4xl items-center justify-center my-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {images.length > 1 && (
+              <button
+                type="button"
+                aria-label="Photo précédente"
+                onClick={() => handleSelectImage((activeImgIdx - 1 + images.length) % images.length)}
+                className="absolute start-1 sm:start-3 z-10 flex size-10 sm:size-11 items-center justify-center rounded-full bg-white/15 text-xl text-white backdrop-blur-sm transition hover:bg-white/25 active:scale-95"
+              >
+                ‹
+              </button>
+            )}
+
+            <motion.img
+              key={currentImage}
+              src={currentImage}
+              alt={product.name}
+              initial={{ opacity: 0.5, scale: 0.97 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.16 }}
+              className="max-h-[72dvh] max-w-[92vw] sm:max-w-[82vw] rounded-2xl object-contain shadow-2xl"
+            />
+
+            {images.length > 1 && (
+              <button
+                type="button"
+                aria-label="Photo suivante"
+                onClick={() => handleSelectImage((activeImgIdx + 1) % images.length)}
+                className="absolute end-1 sm:end-3 z-10 flex size-10 sm:size-11 items-center justify-center rounded-full bg-white/15 text-xl text-white backdrop-blur-sm transition hover:bg-white/25 active:scale-95"
+              >
+                ›
+              </button>
+            )}
+          </div>
+
+          {/* Bottom Thumbnail Strip */}
+          {images.length > 1 ? (
+            <div
+              className="flex max-w-full gap-2 overflow-x-auto pb-1 no-scrollbar"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {images.map((src, idx) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => handleSelectImage(idx)}
+                  className={`size-13 sm:size-15 shrink-0 overflow-hidden rounded-xl border-2 transition ${
+                    idx === activeImgIdx
+                      ? "border-white scale-105 opacity-100"
+                      : "border-transparent opacity-50 hover:opacity-90"
+                  }`}
+                >
+                  <img src={src} alt="" className="size-full object-cover" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="h-2" />
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
     </>
   );
 }
