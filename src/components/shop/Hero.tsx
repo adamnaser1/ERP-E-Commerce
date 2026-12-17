@@ -21,8 +21,8 @@ export function Hero({ title, subtitle, cta }: { title: string; subtitle: string
       <div className="pointer-events-none absolute -top-40 -left-40 h-96 w-96 rounded-full bg-primary/8 blur-3xl" />
       <div className="pointer-events-none absolute top-1/2 -right-40 h-96 w-96 rounded-full bg-accent/8 blur-3xl" />
 
-      <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 md:grid-cols-2 md:py-24 lg:py-28">
-        <div className="flex flex-col items-start gap-6">
+      <div className="relative mx-auto grid max-w-6xl items-center gap-8 sm:gap-12 px-5 py-8 sm:py-16 md:grid-cols-2 md:py-24">
+        <div className="flex flex-col items-start gap-5 sm:gap-6">
           {/* Chic Floating Badge */}
           <motion.div {...anim(0)}>
             <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/90 px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-2xs backdrop-blur-md">
@@ -34,7 +34,7 @@ export function Hero({ title, subtitle, cta }: { title: string; subtitle: string
           {/* Heading */}
           <motion.h1
             {...anim(0.1)}
-            className="font-heading text-4xl leading-tight font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl"
+            className="font-heading text-3xl leading-tight font-extrabold tracking-tight text-slate-950 sm:text-5xl lg:text-6xl"
           >
             {title}
           </motion.h1>

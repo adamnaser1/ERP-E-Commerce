@@ -92,7 +92,7 @@ export function AIAssistant({
   return (
     <>
       {/* Floating Trigger Button */}
-      <aside aria-label="Conseiller IA" className="fixed bottom-20 end-4 md:bottom-6 md:end-6 z-40">
+      <aside aria-label="Conseiller IA" className="fixed bottom-24 end-4 md:bottom-6 md:end-6 z-40">
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}

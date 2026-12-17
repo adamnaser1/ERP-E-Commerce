@@ -76,7 +76,7 @@ export default async function ProductPage({ params }: { params: Promise<{ locale
   };
 
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-10 space-y-6 pb-28 md:pb-10">
+    <main className="mx-auto max-w-6xl px-4 sm:px-6 py-4 sm:py-8 space-y-4 sm:space-y-6 pb-28 md:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <div>
         <Link

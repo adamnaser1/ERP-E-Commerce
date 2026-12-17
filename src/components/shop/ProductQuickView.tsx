@@ -143,13 +143,13 @@ function QuickViewModal({ slug, onClose }: { slug: string | null; onClose: () =>
                 <div className="grid md:grid-cols-2 max-h-[90dvh] overflow-y-auto">
                   {/* Images */}
                   <div className="relative bg-surface">
-                    <div className="aspect-square overflow-hidden">
+                    <div className="h-[240px] sm:h-auto sm:aspect-square overflow-hidden">
                       <AnimatePresence mode="wait">
                         <motion.img
                           key={activeImg}
                           src={product.images[activeImg] ?? ""}
                           alt={product.name}
-                          className="size-full object-cover"
+                          className="size-full object-contain p-2"
                           initial={{ opacity: 0 }}
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
@@ -174,7 +174,7 @@ function QuickViewModal({ slug, onClose }: { slug: string | null; onClose: () =>
                   </div>
 
                   {/* Info */}
-                  <div className="flex flex-col gap-5 p-6">
+                  <div className="flex flex-col gap-4 sm:gap-5 p-4 sm:p-6">
                     <div>
                       <h2 className="font-heading text-xl font-bold text-foreground leading-tight">{product.name}</h2>
                       <div className="mt-2 flex items-baseline gap-2">

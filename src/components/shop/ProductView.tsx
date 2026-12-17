@@ -219,11 +219,11 @@ export function ProductView({
 
   return (
     <>
-    <div className="grid gap-8 md:gap-10 md:grid-cols-2 animate-fade-in overflow-x-hidden">
+    <div className="grid gap-5 sm:gap-8 md:gap-10 md:grid-cols-2 animate-fade-in overflow-x-hidden">
       {/* Left: Interactive Image Gallery with Synchronized Color Switching */}
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:gap-4">
         {/* Main Display Image */}
-        <div className="group relative aspect-[4/5] w-full overflow-hidden rounded-3xl border border-slate-200/90 bg-gradient-to-b from-slate-100 to-slate-50 shadow-sm">
+        <div className="group relative h-[280px] sm:h-[400px] lg:h-[480px] w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200/90 bg-gradient-to-b from-slate-100 to-slate-50 shadow-sm">
           <AnimatePresence initial={false}>
             {currentImage ? (
               <motion.img
@@ -231,14 +231,14 @@ export function ProductView({
                 src={currentImage}
                 alt={product.name}
                 decoding="async"
-                className="absolute inset-0 size-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-108 cursor-zoom-in"
+                className="absolute inset-0 size-full object-contain p-2 sm:p-3 transition-transform duration-500 ease-out group-hover:scale-104 cursor-zoom-in"
                 initial={{ opacity: 0.4 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.14 }}
               />
             ) : (
-              <div className="grid size-full place-items-center font-heading text-8xl text-slate-300">
+              <div className="grid size-full place-items-center font-heading text-7xl sm:text-8xl text-slate-300">
                 {product.name.slice(0, 1)}
               </div>
             )}
@@ -275,7 +275,7 @@ export function ProductView({
                   key={src}
                   type="button"
                   onClick={() => handleSelectImage(idx)}
-                  className={`relative size-18 sm:size-20 shrink-0 overflow-hidden rounded-2xl border-2 transition-all duration-200 ${
+                  className={`relative size-14 sm:size-18 shrink-0 overflow-hidden rounded-xl sm:rounded-2xl border-2 transition-all duration-200 ${
                     isSelected
                       ? "border-slate-900 ring-2 ring-slate-900/20 scale-102 shadow-xs"
                       : "border-slate-200 opacity-70 hover:opacity-100 hover:border-slate-400"
@@ -295,16 +295,16 @@ export function ProductView({
           <span className="text-xs font-bold uppercase tracking-widest text-primary">
             Collection Officielle
           </span>
-          <h1 className="font-heading text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 mt-1">
+          <h1 className="font-heading text-xl sm:text-3xl font-extrabold tracking-tight text-slate-900 mt-1">
             {product.name}
           </h1>
         </div>
 
         {/* Price & Real-Time Stock Status */}
         {currentVariant && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50/80 p-4 border border-slate-200/60">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-slate-50/80 p-3 sm:p-4 border border-slate-200/60">
             <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="font-heading text-3xl font-extrabold text-slate-950">
+              <span className="font-heading text-2xl sm:text-3xl font-extrabold text-slate-950">
                 {formatMillimes(currentVariant.price, locale, currency)}
               </span>
               {product.unitLabel && (

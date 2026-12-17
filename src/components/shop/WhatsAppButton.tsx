@@ -11,7 +11,7 @@ export function WhatsAppButton({
   const href = `https://wa.me/216${cleanPhone}?text=Bonjour%20${encodeURIComponent(shopName)}%2C%20j'ai%20une%20question%20sur%20un%20produit.`;
 
   return (
-    <aside aria-label="Support WhatsApp" className="fixed bottom-20 start-4 md:bottom-6 md:start-6 z-40">
+    <aside aria-label="Support WhatsApp" className="fixed bottom-24 start-4 md:bottom-6 md:start-6 z-40">
       <a
         href={href}
         target="_blank"
