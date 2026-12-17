@@ -1,5 +1,5 @@
 "use client";
-import { useState, useActionState } from "react";
+import { useState, useActionState, useEffect } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { loginAction } from "../actions";
 import { TurnstileWidget } from "@/components/TurnstileWidget";
@@ -78,7 +78,13 @@ const ROLE_META: Record<
   },
 };
 
-export function LoginForm({ shopName = "Boutique" }: { shopName?: string }) {
+export function LoginForm({
+  shopName = "Boutique",
+  turnstileSiteKey,
+}: {
+  shopName?: string;
+  turnstileSiteKey?: string;
+}) {
   const t = useTranslations("admin.login");
   const localeRaw = useLocale();
   const lang: "fr" | "ar" | "en" =
@@ -87,7 +93,14 @@ export function LoginForm({ shopName = "Boutique" }: { shopName?: string }) {
   const [selectedRole, setSelectedRole] = useState<LoginRole>("admin");
   const [showPw, setShowPw] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [state, formAction, pending] = useActionState(loginAction, null);
+
+  useEffect(() => {
+    if (state?.error) {
+      setTurnstileResetKey((k) => k + 1);
+    }
+  }, [state]);
 
   async function handleSubmit(formData: FormData) {
     formData.set("cf-turnstile-response", turnstileToken ?? "");
@@ -199,7 +212,11 @@ export function LoginForm({ shopName = "Boutique" }: { shopName?: string }) {
       </label>
 
       {/* Turnstile CAPTCHA widget */}
-      <TurnstileWidget onToken={setTurnstileToken} />
+      <TurnstileWidget
+        onToken={setTurnstileToken}
+        siteKey={turnstileSiteKey}
+        resetKey={turnstileResetKey}
+      />
 
       {errorMessage && (
         <div

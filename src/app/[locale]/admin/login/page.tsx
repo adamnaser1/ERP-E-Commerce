@@ -39,7 +39,10 @@ export default async function LoginPage() {
 
         {/* Auth Card */}
         <div className="rounded-3xl border border-slate-200/90 bg-white/95 p-6 sm:p-8 shadow-2xl backdrop-blur-md">
-          <LoginForm shopName={shopName} />
+          <LoginForm
+            shopName={shopName}
+            turnstileSiteKey={process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY}
+          />
         </div>
       </div>
     </main>

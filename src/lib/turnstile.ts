@@ -20,14 +20,15 @@ interface TurnstileResponse {
 
 export async function verifyTurnstile(token: string | null | undefined): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
-  // Skip verification in dev if key is not configured, or bypass token used
-  if (!secret || secret === "TURNSTILE_DEV_BYPASS" || token === "dev-localhost-bypass") {
+  // Skip verification if Turnstile is not fully configured or dev bypass is enabled
+  if (!secret || !siteKey || secret === "TURNSTILE_DEV_BYPASS") {
     return true;
   }
 
   // Always skip verification in local development so testing is never blocked
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" || token === "dev-localhost-bypass" && process.env.NODE_ENV !== "production") {
     console.warn("[Turnstile] Bypassing verification in dev mode.");
     return true;
   }
@@ -49,6 +50,9 @@ export async function verifyTurnstile(token: string | null | undefined): Promise
     }
 
     const data = (await res.json()) as TurnstileResponse;
+    if (data.success !== true) {
+      console.warn("[Turnstile] siteverify rejected:", data["error-codes"]);
+    }
     return data.success === true;
   } catch (err) {
     console.error("Turnstile verification failed:", err);
